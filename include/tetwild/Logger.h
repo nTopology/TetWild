@@ -17,10 +17,21 @@
 #include <spdlog/async_logger.h>
 #include <tetwild/EnableWarnings.h>
 
+#if defined(_WIN32) && defined(TETWILD_SHARED)
+#  ifdef tetwild_EXPORTS
+#    define TETWILD_API __declspec(dllexport)
+#  else
+#    define TETWILD_API __declspec(dllimport)
+#  endif
+#else
+#  define TETWILD_API
+#endif
+
 namespace tetwild {
 
 struct Logger {
-	static std::shared_ptr<spdlog::logger> logger_;
+	// Data must be dllimported, export-all only covers functions.
+	TETWILD_API static std::shared_ptr<spdlog::logger> logger_;
 
 	// By default, write to stdout, but don't write to any file
 	static void init(bool use_cout = true, const std::string &filename = "", bool truncate = true);
