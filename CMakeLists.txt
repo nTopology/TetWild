@@ -15,7 +15,7 @@ include(TetWildDependencies)
 # TetWild
 ################################################################################
 
-add_library(tetwild STATIC
+add_library(tetwild
 		extern/pymesh/MshLoader.h
 		extern/pymesh/MshLoader.cpp
 		extern/pymesh/MshSaver.h
@@ -74,6 +74,11 @@ add_library(tetwild STATIC
 		src/tetwild/mmg/internal/Conversion.cpp
 		src/tetwild/mmg/internal/Conversion.h
 )
+
+get_target_property(tetwildType tetwild TYPE)
+if(tetwildType STREQUAL "SHARED_LIBRARY")
+	target_compile_definitions(tetwild PUBLIC TETWILD_SHARED)
+endif()
 
 target_include_directories(tetwild
 	PUBLIC
