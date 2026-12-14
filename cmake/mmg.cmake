@@ -199,6 +199,12 @@ mmg_add_sources(mmg3d ${MMG_MMG3D_SOURCES})
 
 add_library(mmg::mmg ALIAS mmg)
 
+# mmg 5.3's headers define its function pointers (e.g. _MMG5_defsiz in both mmgs.h and mmg3d.h) without extern, so every
+# file that includes them emits a tentative definition. mmg relies on the linker merging these into one variable per name
+# ("common" symbols): mmgs and mmg3d share _MMG5_defsiz, and each sets it in its own setfunc before use. GCC 10+ and
+# Clang 11+ default to -fno-common, which turns that into "multiple definition" link errors; -fcommon keeps mmg's model.
+target_compile_options(mmg PRIVATE $<$<AND:$<COMPILE_LANGUAGE:C>,$<C_COMPILER_ID:GNU,Clang,AppleClang>>:-fcommon>)
+
 target_include_directories(mmg PUBLIC SYSTEM
     ${MMG_SOURCE_DIR}/src
     ${MMG_SOURCE_DIR}/src/common
